@@ -17,7 +17,7 @@ test("mobile transcript keeps its position and reuses the waiting bubble", async
   ).join("\n\n");
 
   await page.route("**/api/conversations?**", route =>
-    route.fulfill({ json: { conversations: [] } })
+    route.fulfill({ json: { items: [], hasMore: false } })
   );
   await page.route("**/api/chat", async route => {
     requests += 1;
@@ -32,7 +32,12 @@ test("mobile transcript keeps its position and reuses the waiting bubble", async
     });
   });
 
-  await page.goto("/");
+  await Promise.all([
+    page.waitForResponse(response =>
+      response.url().includes("/api/conversations?")
+    ),
+    page.goto("/"),
+  ]);
   const input = page.getByRole("textbox", { name: "Напишіть запитання..." });
   const send = page.getByRole("button", { name: "Надіслати повідомлення" });
   const transcript = page.getByTestId("chat-transcript");
