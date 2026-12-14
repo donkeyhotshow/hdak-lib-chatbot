@@ -358,6 +358,196 @@ export default function ChatPage() {
             transition-duration: .01ms !important;
           }
         }
+
+/* Chat transcript: typography and animation are independent of streaming chunks. */
+.chat-thread {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.chat-transcript {
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+}
+.chat-message-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  animation: chat-bubble-in 180ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
+}
+.chat-message-row--user {
+  justify-content: flex-end;
+}
+.chat-message-avatar {
+  display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  margin-top: 4px;
+  place-items: center;
+  border: 1px solid #e2d4bf;
+  border-radius: 9px;
+  background: #f4ebde;
+  color: #67492f;
+}
+.chat-message-bubble {
+  min-width: 0;
+  max-width: min(88%, 42rem);
+  min-height: 53px;
+  padding: 9px 13px 11px;
+  border: 1px solid #dfd2bf;
+  border-radius: 17px;
+  border-start-start-radius: 6px;
+  background: #fffcf7;
+  color: #30241b;
+  box-shadow: 0 2px 8px #67492f10;
+}
+.chat-message-row--user .chat-message-bubble {
+  max-width: min(86%, 37rem);
+  border-color: #684431;
+  border-start-start-radius: 17px;
+  border-start-end-radius: 6px;
+  background: linear-gradient(145deg, #76523d, #603f30);
+  color: #fffaf4;
+  box-shadow: 0 2px 8px #603f3029;
+}
+.chat-message-meta {
+  display: flex;
+  min-height: 18px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 3px;
+  color: #705746;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.chat-message-meta time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.chat-message-row--user .chat-message-meta {
+  color: #f5e7d9;
+}
+.chat-message-body {
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.chat-message-body > * + * {
+  margin-block-start: 0.62em;
+}
+.chat-message-body ul,
+.chat-message-body ol {
+  padding-inline-start: 1.22em;
+}
+.chat-message-body ul {
+  list-style: disc;
+}
+.chat-message-body ol {
+  list-style: decimal;
+}
+.chat-message-body li + li {
+  margin-block-start: 0.35em;
+}
+.chat-message-body a {
+  color: #704626;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.chat-message-body a:focus-visible {
+  outline: 2px solid #8b5e3c;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.chat-message-plain {
+  white-space: pre-wrap;
+}
+.chat-message-body pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.65em 0.8em;
+  border-radius: 8px;
+  background: #f5ede2;
+  white-space: pre;
+}
+.chat-message-body blockquote {
+  padding-inline-start: 0.75em;
+  border-inline-start: 2px solid #c4a588;
+}
+.chat-message-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.chat-message-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #8b5e3c;
+  animation: chat-dot 900ms ease-in-out infinite;
+}
+.chat-message-dots i:nth-of-type(2) {
+  animation-delay: 110ms;
+}
+.chat-message-dots i:nth-of-type(3) {
+  animation-delay: 220ms;
+}
+.chat-jump-latest {
+  position: absolute;
+  z-index: 5;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 13px;
+  border: 1px solid #d9c9b7;
+  border-radius: 999px;
+  background: #fffcf7;
+  color: #604330;
+  box-shadow: 0 2px 10px #60433020;
+  font-size: 13px;
+  font-weight: 600;
+}
+.chat-jump-latest:focus-visible {
+  outline: 2px solid #8b5e3c;
+  outline-offset: 2px;
+}
+@keyframes chat-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes chat-dot {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-message-row,
+  .chat-message-dots i {
+    animation: none !important;
+  }
+}
+
       `}</style>
 
       <div className="flex min-h-[100dvh] min-w-0">
