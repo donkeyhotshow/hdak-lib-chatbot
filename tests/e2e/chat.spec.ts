@@ -15,7 +15,7 @@ test.describe("Chat Functionality", () => {
   test("should display chat interface", async ({ page }) => {
     // Check main elements are visible
     const input = page.locator("textarea");
-    const sendBtn = page.locator('button[aria-label="Send"]');
+    const sendBtn = page.locator('button[aria-label="Надіслати повідомлення"]');
     const header = page.locator("main").first();
 
     await expect(input).toBeVisible();
@@ -25,7 +25,7 @@ test.describe("Chat Functionality", () => {
 
   test("should send message and show response", async ({ page }) => {
     const input = page.locator("textarea");
-    const sendBtn = page.locator('button[aria-label="Send"]');
+    const sendBtn = page.locator('button[aria-label="Надіслати повідомлення"]');
 
     // Type message
     await input.click();
@@ -55,7 +55,7 @@ test.describe("Chat Functionality", () => {
 
     await input.click();
     await input.type(longText, { delay: 1 });
-    const sendBtn = page.locator('button[aria-label="Send"]');
+    const sendBtn = page.locator('button[aria-label="Надіслати повідомлення"]');
     await expect(sendBtn).toBeEnabled();
     await sendBtn.click();
 
@@ -72,7 +72,7 @@ test.describe("Chat Functionality", () => {
 
   test("should show error for empty send attempt", async ({ page }) => {
     const input = page.locator("textarea");
-    const sendBtn = page.locator('button[aria-label="Send"]');
+    const sendBtn = page.locator('button[aria-label="Надіслати повідомлення"]');
 
     // Send button should be disabled when empty
     await expect(input).toHaveValue("");
@@ -88,7 +88,7 @@ test.describe("Chat Functionality", () => {
     const input = page.locator("textarea");
     await input.click();
     await input.type("test", { delay: 5 });
-    const sendBtn = page.locator('button[aria-label="Send"]');
+    const sendBtn = page.locator('button[aria-label="Надіслати повідомлення"]');
     await sendBtn.click();
 
     // Should either show error message or retry
@@ -126,7 +126,7 @@ test.describe("Navigation", () => {
     const input = page.locator("textarea");
     await input.click();
     await input.type("тест", { delay: 5 });
-    const sendBtn = page.locator('button[aria-label="Send"]');
+    const sendBtn = page.locator('button[aria-label="Надіслати повідомлення"]');
     await expect(sendBtn).toBeEnabled();
     await sendBtn.click();
 
@@ -155,7 +155,7 @@ test.describe("Mobile Specific", () => {
     await page.waitForSelector("textarea");
 
     const buttons = page.locator(
-      'button[aria-label="Send"], button:has-text("НОВИЙ ЧАТ")'
+      'button[aria-label="Надіслати повідомлення"], button:has-text("НОВИЙ ЧАТ")'
     );
     const count = await buttons.count();
 
@@ -255,7 +255,7 @@ test.describe("Performance", () => {
     // Send multiple messages quickly
     for (let i = 0; i < 3; i++) {
       await input.fill(`сообщение ${i}`);
-      const activeBtn = page.locator('button[aria-label="Send"]');
+      const activeBtn = page.locator('button[aria-label="Надіслати повідомлення"]');
       await expect(activeBtn).toBeEnabled();
       await activeBtn.click();
       await page.waitForTimeout(100);
@@ -265,3 +265,23 @@ test.describe("Performance", () => {
     await expect(input).toBeVisible();
   });
 });
+
+for (const width of [390, 1280]) {
+  test(`language selection is reflected and survives reload at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    if (width < 768) await page.getByRole("button", { name: "Відкрити меню" }).click();
+    await page.getByRole("button", { name: "English" }).click();
+    await expect(page.getByRole("textbox", { name: "Type your message..." })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    if (width < 768) {
+      await expect(page.getByRole("dialog", { name: "Sidebar" })).toBeHidden();
+      await expect(page.getByText(/Shift\+Enter/)).toBeHidden();
+      await page.getByRole("button", { name: "Open menu" }).click();
+    }
+    await expect(page.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "History" })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("textbox", { name: "Type your message..." })).toBeVisible();
+  });
+}

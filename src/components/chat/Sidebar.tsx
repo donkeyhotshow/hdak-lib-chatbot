@@ -278,6 +278,8 @@ export const Sidebar = memo(function Sidebar({
     return () => window.removeEventListener("keydown", handleTabKeyPress);
   }, [isOpen, isMobile, sidebarRef]);
 
+  const isEnglish = language === "en";
+
   const handleNavClick = () => {
     if (isMobile) setIsOpen(false);
   };
@@ -303,7 +305,7 @@ export const Sidebar = memo(function Sidebar({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-[#0D0B09]/60 backdrop-blur-sm z-40 md:hidden"
+            className="fixed inset-0 bg-[#0D0B09]/45 z-40 md:hidden"
             onClick={() => setIsOpen(false)}
             aria-hidden="true"
           />
@@ -325,10 +327,11 @@ export const Sidebar = memo(function Sidebar({
             onDragEnd={(_e, info) => {
               if (isMobile && info.offset.x < -60) setIsOpen(false);
             }}
+            id="library-sidebar"
             className="sidebar-premium h-full fixed md:relative z-50 flex flex-col"
             role={isMobile ? "dialog" : undefined}
             aria-modal={isMobile ? "true" : undefined}
-            aria-label="Бокове меню"
+            aria-label={isEnglish ? "Sidebar" : "Бокове меню"}
           >
             {/* HEADER */}
             <div className="sidebar-header shrink-0">
@@ -342,13 +345,13 @@ export const Sidebar = memo(function Sidebar({
                     <div className="logo-text text-[24px] leading-none">
                       ХДАК
                     </div>
-                    <div className="sidebar-subtitle">БІБЛІОТЕКА</div>
+                    <div className="sidebar-subtitle">{isEnglish ? "LIBRARY" : "БІБЛІОТЕКА"}</div>
                   </div>
                 </div>
                 <button
                   onClick={() => setIsOpen(false)}
                   className="sidebar-close-btn mt-0.5"
-                  aria-label="Закрити меню"
+                  aria-label={isEnglish ? "Close menu" : "Закрити меню"}
                 >
                   <X size={15} strokeWidth={1.8} />
                 </button>
@@ -366,16 +369,16 @@ export const Sidebar = memo(function Sidebar({
                       open ? "bg-emerald-400" : "bg-red-400/80"
                     )}
                   />
-                  <span>{open ? "Зараз відкрито" : "Зараз зачинено"}</span>
+                  <span>{open ? (isEnglish ? "Open now" : "Зараз відкрито") : (isEnglish ? "Closed now" : "Зараз зачинено")}</span>
                   <span className="sidebar-status-hours">
                     {open
                       ? (() => {
                           const d = new Date().getDay();
-                          return d === 6 ? "до 13:30" : "до 16:45";
+                          return (isEnglish ? "Until " : "до ") + (d === 6 ? "13:30" : "16:45");
                         })()
                       : (() => {
                           const d = new Date().getDay();
-                          return d === 6 ? "Сб 9:00–13:30" : "Пн–Пт 9:00–16:45";
+                          return d === 6 ? (isEnglish ? "Sat 9:00–13:30" : "Сб 9:00–13:30") : (isEnglish ? "Mon–Fri 9:00–16:45" : "Пн–Пт 9:00–16:45");
                         })()}
                   </span>
                 </div>
@@ -385,35 +388,37 @@ export const Sidebar = memo(function Sidebar({
 
             {/* BODY */}
             <div className="flex-1 overflow-y-auto custom-scrollbar min-h-0 py-3 px-3">
-              <SidebarSection label="Ресурси">
+              <SidebarSection label={isEnglish ? "Resources" : "Ресурси"}>
                 <div className="space-y-0.5">
-                  {MAIN_LINKS.map(item => (
+                  {MAIN_LINKS.map((item, index) => (
                     <SidebarLink
                       key={item.title}
                       {...item}
+                      title={isEnglish ? (["Online catalog", "KhSAC repository", "New arrivals", "Library rules"][index] ?? item.title) : item.title}
                       onClick={handleNavClick}
                     />
                   ))}
                 </div>
               </SidebarSection>
 
-              <SidebarSection label="Наукові бази" defaultOpen={false}>
+              <SidebarSection label={isEnglish ? "Research databases" : "Наукові бази"} defaultOpen={false}>
                 <div className="space-y-0.5">
                   {SCIENCE_LINKS.map(item => (
                     <SidebarLink
                       key={item.title}
                       {...item}
+                      title={isEnglish && item.title === "Пошук наук. інфо" ? "Research search" : item.title}
                       onClick={handleNavClick}
                     />
                   ))}
                 </div>
               </SidebarSection>
 
-              <SidebarSection label="Контакти" defaultOpen={true}>
+              <SidebarSection label={isEnglish ? "Contacts" : "Контакти"} defaultOpen={true}>
                 <div className="space-y-1 px-1 pb-1">
                   {CONTACT_ITEMS.map(item => (
                     <a
-                      key={item.label}
+                      key={isEnglish && item.label === "Телефон" ? "Phone" : item.label}
                       href={item.href}
                       onClick={handleNavClick}
                       className="sidebar-contact-row group"
@@ -469,7 +474,7 @@ export const Sidebar = memo(function Sidebar({
                     className="sidebar-website-btn"
                   >
                     <Globe size={12} strokeWidth={1.6} />
-                    <span>Сайт бібліотеки</span>
+                    <span>{isEnglish ? "Library website" : "Сайт бібліотеки"}</span>
                     <ExternalLink
                       size={10}
                       strokeWidth={1.5}
@@ -480,7 +485,7 @@ export const Sidebar = memo(function Sidebar({
               </SidebarSection>
 
               {/* History with search */}
-              <SidebarSection label="Історія" defaultOpen={true}>
+              <SidebarSection label={isEnglish ? "History" : "Історія"} defaultOpen={true}>
                 {isLoadingConversations && conversations.length === 0 && (
                   <div className="space-y-2 px-1 py-2">
                     {[0, 1, 2].map(i => (
@@ -496,7 +501,7 @@ export const Sidebar = memo(function Sidebar({
                   conversations.length === 0 &&
                   !search && (
                     <p className="text-[11px] text-white/25 text-center py-3 px-2">
-                      Розмов ще немає. Почніть новий чат!
+                      {isEnglish ? "No conversations yet. Start a new chat!" : "Розмов ще немає. Почніть новий чат!"}
                     </p>
                   )}
                 {conversations.length >= 2 && (
@@ -509,8 +514,8 @@ export const Sidebar = memo(function Sidebar({
                     <input
                       value={search}
                       onChange={e => setSearch(e.target.value)}
-                      placeholder="Пошук..."
-                      aria-label="Пошук розмов"
+                      placeholder={isEnglish ? "Search…" : "Пошук…"}
+                      aria-label={isEnglish ? "Search conversations" : "Пошук розмов"}
                       className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg pl-7 pr-3 py-1.5 text-[11.5px] text-white/60 placeholder:text-white/25 outline-none focus:border-[#D4A853]/20 transition-colors"
                     />
                   </div>
@@ -532,7 +537,7 @@ export const Sidebar = memo(function Sidebar({
                   ))}
                   {filtered.length === 0 && search && (
                     <p className="text-[11px] text-white/25 text-center py-2">
-                      Нічого не знайдено
+                      {isEnglish ? "No matches" : "Нічого не знайдено"}
                     </p>
                   )}
                   {hasMore && loadMore && !search && (
@@ -544,7 +549,7 @@ export const Sidebar = memo(function Sidebar({
                       disabled={isLoadingMore}
                       className="min-h-11 w-full py-1.5 text-[11px] text-[#D4A853]/30 hover:text-[#D4A853]/60 transition-colors text-center tracking-wide disabled:opacity-40 disabled:cursor-wait"
                     >
-                      {isLoadingMore ? "Завантаження..." : "Показати ще..."}
+                      {isLoadingMore ? (isEnglish ? "Loading…" : "Завантаження…") : (isEnglish ? "Show more" : "Показати ще…")}
                     </button>
                   )}
                 </div>
@@ -557,6 +562,9 @@ export const Sidebar = memo(function Sidebar({
                 {(["uk", "en"] as const).map(code => (
                   <button
                     key={code}
+                    type="button"
+                    lang={code}
+                    aria-pressed={language === code}
                     onClick={() => onLanguageChange?.(code)}
                     className={cn(
                       "min-h-11 flex-1 rounded-md px-2 py-1.5",
@@ -577,7 +585,7 @@ export const Sidebar = memo(function Sidebar({
                 className="btn-new-chat w-full py-3 md:py-3 rounded-xl text-[11px] flex items-center justify-center gap-2 tracking-[0.12em] min-h-[44px] active:scale-95 transition-transform"
               >
                 <Plus size={14} strokeWidth={2.5} />
-                <span>НОВИЙ ЧАТ</span>
+                <span>{isEnglish ? "NEW CHAT" : "НОВИЙ ЧАТ"}</span>
               </button>
             </div>
           </motion.aside>

@@ -12,6 +12,10 @@ import { useChat } from "@/hooks/use-chat";
 type Language = "uk" | "en";
 const translations = {
   uk: {
+    openMenu: "Відкрити меню",
+    appTitle: "Бібліотечний чат ХДАК",
+    suggestions: "Запропоновані запитання",
+    you: "Я",
     history: "Історія",
     resources: "Ресурси",
     newChat: "Новий чат",
@@ -36,6 +40,10 @@ const translations = {
     ],
   },
   en: {
+    openMenu: "Open menu",
+    appTitle: "KhSAC library chat",
+    suggestions: "Suggested questions",
+    you: "Me",
     history: "History",
     resources: "Resources",
     newChat: "New chat",
@@ -170,7 +178,7 @@ export default function ChatPage() {
   }, [language]);
 
   useEffect(() => {
-    if (!sidebarOpen) return;
+    if (!isMobile || !sidebarOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSidebarOpen(false);
     };
@@ -181,7 +189,7 @@ export default function ChatPage() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [sidebarOpen]);
+  }, [isMobile, sidebarOpen]);
 
   const containerStyle = useMemo(
     () =>
@@ -239,6 +247,7 @@ export default function ChatPage() {
           language={language}
           onLanguageChange={nextLanguage => {
             setLanguage(nextLanguage);
+            if (isMobile) setSidebarOpen(false);
             try {
               window.localStorage.setItem("hdak-language", nextLanguage);
             } catch {
@@ -249,16 +258,16 @@ export default function ChatPage() {
         <button
           className="fixed left-3 top-3 z-30 flex size-11 items-center justify-center rounded-lg border border-[#d9c9b0] bg-white text-[#3b2a1f] shadow-sm md:hidden"
           onClick={() => setSidebarOpen(true)}
-          aria-label="Відкрити меню"
+          aria-label={t.openMenu}
+          aria-expanded={sidebarOpen}
+          aria-controls="library-sidebar"
         >
           <Menu size={20} />
         </button>
         <main className="mx-auto flex h-[100dvh] min-h-0 min-w-0 w-full max-w-[860px] flex-1 flex-col px-3 pt-[env(safe-area-inset-top)] sm:px-6">
-          <h1 className="sr-only">Бібліотечний чат ХДАК</h1>
+          <h1 className="sr-only">{t.appTitle}</h1>
           <section
-            className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pt-4 sm:px-0 sm:py-6 sm:pb-6 ${
-              isEmptyState ? "pb-4" : "pb-[160px]"
-            }`}
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-4 pt-4 sm:px-0 sm:py-6"
           >
             {isLoadingConversation ? (
               <div className="flex h-full items-center justify-center text-[#7a6350]">
@@ -323,7 +332,7 @@ export default function ChatPage() {
                       <div
                         className={`max-w-[min(82%,620px)] rounded-2xl border px-3 py-2 text-sm leading-relaxed sm:px-4 ${
                           isUser
-                            ? "rounded-tr-[3px] border-[#8b5e3c]/30 bg-[#8b5e3c] text-[#3b2a1f]"
+                            ? "rounded-tr-[3px] border-[#8b5e3c]/30 bg-[#8b5e3c] text-white"
                             : "rounded-tl-[3px] border-[#7a6350]/35 bg-[#fffaf2] text-[#3b2a1f]"
                         }`}
                       >
@@ -341,7 +350,7 @@ export default function ChatPage() {
                                     href={safeHref}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="break-all underline underline-offset-2"
+                                    className="underline underline-offset-2"
                                   >
                                     {children}
                                   </a>
@@ -362,7 +371,7 @@ export default function ChatPage() {
                             {message.content}
                           </ReactMarkdown>
                         </div>
-                        <div className="mt-1 text-[10px] text-[#7a6350]">
+                        <div className={`mt-1 text-[10px] ${isUser ? "text-white/90" : "text-[#7a6350]"}`}>
                           {formatTime(message.createdAt)}
                         </div>
                       </div>
@@ -372,7 +381,7 @@ export default function ChatPage() {
                             className="text-xs font-semibold"
                             aria-hidden="true"
                           >
-                            Я
+                            {t.you}
                           </span>
                         </div>
                       )}
@@ -404,7 +413,7 @@ export default function ChatPage() {
                 {!isTyping && followUpSuggestions.length > 0 && (
                   <div
                     className="ml-8 flex flex-wrap gap-2 pt-1"
-                    aria-label="Запропоновані запитання"
+                    aria-label={t.suggestions}
                   >
                     {followUpSuggestions.map(question => (
                       <button
@@ -475,9 +484,9 @@ export default function ChatPage() {
                 />
                 <button
                   onClick={() => (isTyping ? handleStop() : handleSend())}
-                  className="mb-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#8b5e3c] text-[#1b1404] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5e3c]/50 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mb-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#8b5e3c] text-white transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5e3c]/50 disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={!isTyping && inputValue.trim().length === 0}
-                  aria-label={isTyping ? "Stop" : "Send"}
+                  aria-label={isTyping ? t.stop : t.send}
                 >
                   {isTyping ? (
                     <Square size={14} fill="currentColor" />
@@ -488,7 +497,8 @@ export default function ChatPage() {
               </div>
               <div className="mt-2 flex items-center justify-between gap-3 px-2 text-[11px] text-[#7a6350]">
                 <span id="composer-hint">
-                  {t.hint} · {t.maxLength} 2000
+                  <span className="hidden md:inline">{t.hint} · </span>
+                  {t.maxLength} 2000
                 </span>
                 {inputValue.length > 1800 && (
                   <span className="shrink-0 tabular-nums" aria-live="polite">
