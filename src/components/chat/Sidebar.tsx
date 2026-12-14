@@ -418,13 +418,13 @@ export const Sidebar = memo(function Sidebar({
                 <div className="space-y-1 px-1 pb-1">
                   {CONTACT_ITEMS.map(item => (
                     <a
-                      key={isEnglish && item.label === "Телефон" ? "Phone" : item.label}
+                      key={item.label}
                       href={item.href}
                       onClick={handleNavClick}
                       className="sidebar-contact-row group"
                     >
                       <span className="sidebar-contact-label">
-                        {item.label}
+                        {isEnglish && item.label === "Телефон" ? "Phone" : item.label}
                       </span>
                       <span className="sidebar-contact-value group-hover:text-[#D4A853] transition-colors">
                         {item.value}
