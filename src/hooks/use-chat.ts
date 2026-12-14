@@ -49,7 +49,6 @@ interface UseChatReturn {
   hasMoreConversations: boolean;
   isLoadingConversation: boolean;
   isLoadingConversations: boolean;
-  messagesEndRef: React.RefObject<HTMLDivElement | null>;
   handleSend: (query?: string) => void;
   handleFaqSend: (query: string) => void;
   handleStop: () => void;
@@ -112,7 +111,6 @@ export function useChat(
   // M20: stable ref for convOffset so loadMoreConversations doesn't recreate
   const convOffsetRef = useRef(0);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const requestIdRef = useRef(0);
   const conversationLoadIdRef = useRef(0);
@@ -215,13 +213,6 @@ export function useChat(
       logger.warn("Failed to cache messages", { error });
     }
   }, [messages]);
-
-  // Auto-scroll
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: messages.length > 3 ? "auto" : "smooth",
-    });
-  }, [messages, isTyping]);
 
   const refreshConversations = useCallback(async (): Promise<void> => {
     if (refreshDebounceRef.current) clearTimeout(refreshDebounceRef.current);
@@ -752,8 +743,7 @@ export function useChat(
 
       thinkTimerRef.current = setTimeout(() => {
         thinkTimerRef.current = null;
-        // thinkDelay done — isTyping stays true via isTypingRef, animation starts
-        setIsTyping(false);
+        // Keep the composer in stop mode until the FAQ has finished rendering.
 
         setMessages(prev => [
           ...prev,
@@ -793,6 +783,7 @@ export function useChat(
             // H23: reset ref BEFORE setMessages to avoid race with handleSend guard
             // handleStop also resets this ref, so it's safe if interval was cleared early
             isTypingRef.current = false;
+            setIsTyping(false);
             setMessages(prev =>
               prev.map(m =>
                 m.id === botId ? { ...m, content: fullContent } : m
@@ -981,7 +972,6 @@ export function useChat(
     currentConversation,
     streamingMessageId,
     hasMoreConversations,
-    messagesEndRef,
     newConversationId,
     handleSend,
     handleFaqSend,
